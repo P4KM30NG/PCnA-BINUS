@@ -8,6 +8,8 @@ class GameStats:
 
         # Start Alien Invasion in an inactive state.
         self.game_active = False
+        # True after the last ship is lost (shows the game over screen).
+        self.game_over = False
 
         # High score should never be reset.
         self.high_score = 0

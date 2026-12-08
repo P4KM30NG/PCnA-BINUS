@@ -4,20 +4,25 @@ from pygame.sprite import Sprite
 class Alien(Sprite):
     """A class to represent a single alien in the fleet."""
 
+    _image = None  # loaded and scaled once, shared by every instance
+
     def __init__(self, ai_game):
         """Initialize the alien and set its starting position."""
         super().__init__()
         self.screen = ai_game.screen
         self.settings = ai_game.settings
 
-        # Load the alien image, scale it, and set its rect attribute.
-        self.image = pygame.image.load('images/alien.bmp')
-        target_height = self.settings.alien_image_height
-        if target_height:
-            scale = target_height / self.image.get_height()
-            self.image = pygame.transform.smoothscale(
-                self.image,
-                (int(self.image.get_width() * scale), target_height))
+        # Load and scale the image only the first time.
+        if Alien._image is None:
+            image = pygame.image.load(
+                str(self.settings.base_dir / 'images' / 'alien.bmp')) #Base dir itu directory file.py nya ini
+            target_height = self.settings.alien_image_height
+            if target_height:
+                scale = target_height / image.get_height()
+                image = pygame.transform.smoothscale(
+                    image, (int(image.get_width() * scale), target_height))
+            Alien._image = image.convert_alpha()
+        self.image = Alien._image
         self.rect = self.image.get_rect()
 
         # Start each new alien near the top left of the screen.

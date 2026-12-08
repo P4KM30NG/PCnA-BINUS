@@ -4,6 +4,8 @@ from pygame.sprite import Sprite
 class Ship(Sprite):
     """A class to manage the ship."""
 
+    _image = None  # loaded and scaled once, shared by every instance
+
     def __init__(self, ai_game):
         """Initialize the ship and set its starting position."""
         super().__init__()
@@ -11,14 +13,17 @@ class Ship(Sprite):
         self.settings = ai_game.settings
         self.screen_rect = ai_game.screen.get_rect()
 
-        # Load the ship image, scale it, and get its rect.
-        self.image = pygame.image.load('images/ship.bmp')
-        target_height = self.settings.ship_image_height
-        if target_height:
-            scale = target_height / self.image.get_height()
-            self.image = pygame.transform.smoothscale(
-                self.image,
-                (int(self.image.get_width() * scale), target_height))
+        # Load and scale the image only the first time.
+        if Ship._image is None:
+            image = pygame.image.load(
+                str(self.settings.base_dir / 'images' / 'ship.bmp'))
+            target_height = self.settings.ship_image_height
+            if target_height:
+                scale = target_height / image.get_height()
+                image = pygame.transform.smoothscale(
+                    image, (int(image.get_width() * scale), target_height))
+            Ship._image = image.convert_alpha()
+        self.image = Ship._image
         self.rect = self.image.get_rect()
 
         # Start each new ship at the bottom center of the screen.
